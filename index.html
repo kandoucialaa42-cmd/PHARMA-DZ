@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PharmaDZ — NextGen Pharmacy OS (Édition Editable)</title>
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --sidebar: rgba(255, 255, 255, 0.80);
+      --card: rgba(255, 255, 255, 0.85);
+      --card-solid: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --accent: #0d9488;
+      --accent-glow: rgba(13, 148, 136, 0.22);
+      --accent-2: #0284c7;
+      --ok: #16a34a;
+      --warn: #d97706;
+      --bad: #dc2626;
+      --line: rgba(15, 23, 42, 0.08);
+      --radius: 20px;
+      --shadow: 0 12px 36px rgba(15, 23, 42, 0.06);
+      --blur: 18px;
+    }
+
+    body.dark-mode {
+      --bg: #070b14;
+      --sidebar: rgba(13, 20, 36, 0.82);
+      --card: rgba(18, 28, 49, 0.72);
+      --card-solid: #111c32;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-glow: rgba(20, 184, 166, 0.25);
+      --accent-2: #38bdf8;
+      --line: rgba(148, 163, 184, 0.14);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.42);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(13, 148, 136, 0.18) 0px, transparent 42%),
+        radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.16) 0px, transparent 40%),
+        radial-gradient(at 80% 100%, rgba(99, 102, 241, 0.12) 0px, transparent 45%);
+      background-attachment: fixed;
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 20px 14px;
+      background: var(--sidebar);
+      backdrop-filter: blur(var(--blur));
+      -webkit-backdrop-filter: blur(var(--blur));
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.03em;
+    }
+
+    .logo-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      box-shadow: 0 8px 20px var(--accent-glow);
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav button {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-weight: 600;
+      font-size: 13.5px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .nav button:hover {
+      background: rgba(13, 148, 136, 0.08);
+      color: var(--ink);
+      transform: translateX(3px);
+    }
+
+    .nav button.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 10px 24px var(--accent-glow);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .main {
+      padding: 22px 26px 40px;
+      max-width: 1420px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .page-title h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+    .page-title p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      font-weight: 600;
+      backdrop-filter: blur(12px);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: rgba(148, 163, 184, 0.14);
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.18);
+    }
+
+    .view { display: none; animation: slideUp 0.24s cubic-bezier(0.2, 0.8, 0.2, 1); }
+    .view.active { display: block; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .kpi, .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(var(--blur));
+      -webkit-backdrop-filter: blur(var(--blur));
+    }
+
+    .kpi { padding: 18px 20px; position: relative; overflow: hidden; }
+    .kpi::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      opacity: 0.7;
+    }
+    .kpi small { color: var(--muted); font-weight: 600; font-size: 12.5px; }
+    .kpi strong { display: block; font-size: 26px; margin-top: 8px; letter-spacing: -0.02em; }
+
+    .card { padding: 20px; margin-bottom: 18px; }
+    .card h2 { margin: 0 0 14px; font-size: 16.5px; display: flex; align-items: center; gap: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; }
+    .grid-even { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .row > * { flex: 1 1 140px; }
+
+    .search-bar { display: flex; gap: 8px; align-items: center; }
+    .search-bar input { flex: 1; }
+
+    .btn-voice {
+      flex: 0 0 auto;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(13, 148, 136, 0.14);
+      color: var(--accent);
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-voice.listening { background: rgba(220, 38, 38, 0.18); color: var(--bad); }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      font-size: 13.5px;
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--ink);
+      outline: none;
+    }
+
+    body.dark-mode input, body.dark-mode select, body.dark-mode textarea {
+      background: rgba(15, 23, 42, 0.68);
+      color: #f8fafc;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* Inline inputs inside Cart */
+    .cart-input {
+      width: 72px;
+      padding: 5px 6px;
+      font-size: 12.5px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: rgba(13, 148, 136, 0.14);
+      color: var(--accent);
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-grid;
+      place-items: center;
+      padding: 0;
+    }
+
+    button.btn {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button.btn:hover { filter: brightness(1.05); }
+    button.btn-sm { padding: 6px 9px; font-size: 12px; border-radius: 8px; }
+    button.btn-soft { background: rgba(13, 148, 136, 0.14); color: var(--accent); }
+    button.btn-warn { background: rgba(217, 119, 6, 0.16); color: var(--warn); }
+    button.btn-danger { background: rgba(220, 38, 38, 0.14); color: var(--bad); }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      vertical-align: middle;
+    }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .ok { background: rgba(22, 163, 74, 0.16); color: var(--ok); }
+    .warn { background: rgba(217, 119, 6, 0.16); color: var(--warn); }
+    .bad { background: rgba(220, 38, 38, 0.16); color: var(--bad); }
+
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border-left: 4px solid var(--accent);
+      background: rgba(13, 148, 136, 0.10);
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    .alert-box.danger {
+      border-left-color: var(--bad);
+      background: rgba(220, 38, 38, 0.12);
+      color: var(--bad);
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 20px;
+      font-weight: 800;
+      margin: 12px 0;
+    }
+
+    .change-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(22, 163, 74, 0.10);
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 11, 20, 0.6);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card-solid);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      max-width: 500px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .ticket-lines {
+      border-top: 1px dashed var(--line);
+      border-bottom: 1px dashed var(--line);
+      padding: 12px 0;
+      margin: 12px 0;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 13px;
+    }
+
+    @media (max-width: 1020px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; }
+      .nav { flex-direction: row; flex-wrap: wrap; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .sidebar, .main, .no-print { display: none !important; }
+      .modal-backdrop { position: static; background: none; display: block !important; }
+      .modal { box-shadow: none; border: none; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo-dot">✚</div>
+        <span>PharmaDZ</span>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button data-view="comptoir" class="active"><span>⚡</span> Comptoir IA</button>
+        <button data-view="stock"><span>📦</span> Stock &amp; FEFO</button>
+        <button data-view="commandes"><span>🤖</span> Commandes IA</button>
+        <button data-view="chifa"><span>🪪</span> Chifa &amp; Tiers</button>
+        <button data-view="patients"><span>👥</span> Patients</button>
+        <button data-view="fournisseurs"><span>🚚</span> Fournisseurs</button>
+        <button data-view="caisse"><span>💳</span> Caisse</button>
+        <button data-view="copilote"><span>🧠</span> Copilote &amp; Audit</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="theme-toggle" class="btn btn-soft" onclick="toggleManualTheme()">🌙 Auto</button>
+        <small style="color:var(--muted);text-align:center;font-size:11.5px;">Mode nuit auto : 19h00 – 06h00</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="page-title">
+          <h1 id="page-heading">Comptoir IA</h1>
+          <p id="page-sub">Vente rapide, prix et quantités modifiables en direct</p>
+        </div>
+        <div class="top-actions">
+          <div class="status-chip">
+            <span class="kbd">F2</span> Recherche
+            <span class="kbd">F9</span> Encaisser
+            <span class="kbd">F4</span> Vider
+          </div>
+          <div class="status-chip">
+            <span class="pulse"></span>
+            <span id="live-clock">--:--</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- 1. COMPTOIR IA -->
+      <section id="view-comptoir" class="view active">
+        <div class="kpis">
+          <div class="kpi"><small>Chiffre d'affaires (jour)</small><strong id="kpi-ca">0.00 DZD</strong></div>
+          <div class="kpi"><small>Tickets émis</small><strong id="kpi-tickets">0</strong></div>
+          <div class="kpi"><small>Lots proches / expirés</small><strong id="kpi-alertes">0</strong></div>
+          <div class="kpi"><small>Ruptures / seuil bas</small><strong id="kpi-bas">0</strong></div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <div class="card">
+              <h2>🔍 Recherche rapide (Nom, DCI, Code-barres)</h2>
+              <div class="search-bar">
+                <input id="pos-search" type="text" placeholder="Ex. Doliprane, Amoxicilline, 613001... (F2)" oninput="renderPOS()" />
+                <button id="voice-btn" class="btn-voice" type="button" onclick="startVoiceSearch()" title="Recherche vocale">🎤</button>
+              </div>
+              <div style="overflow-x:auto;margin-top:8px;">
+                <table>
+                  <thead><tr><th>Produit</th><th>DCI</th><th>Stock</th><th>Prix</th><th></th></tr></thead>
+                  <tbody id="pos-catalog"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <h2>✨ Alternatives génériques (DCI)</h2>
+              <div id="pos-alternatives" style="color:var(--muted);font-size:13.5px;">
+                Tapez une DCI pour afficher les équivalents disponibles en stock.
+              </div>
+            </div>
+          </div>
+
+          <aside class="card">
+            <h2>🧾 Panier / Ordonnance (Editable)</h2>
+            <div id="pos-interaction" class="alert-box danger" style="display:none;"></div>
+            <div style="overflow-x:auto;">
+              <table>
+                <thead><tr><th>Article</th><th>Prix (U)</th><th>Qté</th><th>Total</th><th></th></tr></thead>
+                <tbody id="pos-cart"></tbody>
+              </table>
+            </div>
+            <div class="row" style="margin-top:14px;">
+              <select id="pos-mode">
+                <option value="Comptant">Comptant (Espèces)</option>
+                <option value="TPE / CIB">TPE / CIB</option>
+                <option value="Chifa 80%">Convention Chifa (80%)</option>
+                <option value="Crédit client">Crédit client</option>
+              </select>
+              <input id="pos-client" type="text" placeholder="Nom patient (optionnel)" />
+            </div>
+            <div class="row">
+              <div>
+                <input id="pos-paid" type="number" step="0.01" placeholder="Montant reçu (DZD)" oninput="updateChange()" />
+              </div>
+            </div>
+            <div class="change-box">
+              <span>Rendu monnaie</span>
+              <span id="pos-change">0.00 DZD</span>
+            </div>
+            <div class="total-line">
+              <span>Net à payer</span>
+              <span id="pos-total">0.00 DZD</span>
+            </div>
+            <div class="row">
+              <button class="btn" onclick="checkoutPOS()">Encaisser &amp; Ticket (F9)</button>
+              <button class="btn btn-danger" onclick="clearCart()">Vider (F4)</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 2. STOCK & FEFO -->
+      <section id="view-stock" class="view">
+        <div class="card">
+          <h2>➕ Ajouter un médicament / lot (FEFO)</h2>
+          <div class="row">
+            <input id="med-nom" placeholder="Nom commercial" />
+            <input id="med-dci" placeholder="DCI" />
+            <input id="med-code" placeholder="Code-barres" />
+            <input id="med-lot" placeholder="N° Lot" />
+          </div>
+          <div class="row">
+            <input id="med-prix" type="number" step="0.01" placeholder="Prix vente (DZD)" />
+            <input id="med-qte" type="number" placeholder="Quantité" />
+            <input id="med-seuil" type="number" placeholder="Seuil min" value="10" />
+            <input id="med-exp" type="date" />
+            <button class="btn" onclick="addMedicine()">Enregistrer</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>📦 Inventaire &amp; Péremption (Modifier / Supprimer)</h2>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead><tr><th>Médicament</th><th>DCI</th><th>Lot</th><th>Expiration</th><th>Stock</th><th>Prix</th><th>Statut</th><th>Actions</th></tr></thead>
+              <tbody id="stock-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. COMMANDES IA -->
+      <section id="view-commandes" class="view">
+        <div class="card">
+          <h2>🤖 Suggestions de réapprovisionnement</h2>
+          <table>
+            <thead><tr><th>Médicament</th><th>Stock actuel</th><th>Seuil</th><th>Qté suggérée</th><th>Action</th></tr></thead>
+            <tbody id="po-table"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2>📋 Bon de commande en cours</h2>
+          <ul id="po-list" style="line-height:1.8;"></ul>
+          <button class="btn" onclick="validatePO()">Valider le bon de commande</button>
+        </div>
+      </section>
+
+      <!-- 4. CHIFA & TIERS -->
+      <section id="view-chifa" class="view">
+        <div class="grid-even">
+          <div class="card">
+            <h2>🪪 Simulateur Chifa</h2>
+            <div class="row">
+              <input id="chifa-montant" type="number" value="2500" />
+              <select id="chifa-taux">
+                <option value="0.8">Convention 80%</option>
+                <option value="1">Exonération 100%</option>
+                <option value="0.5">Partiel 50%</option>
+              </select>
+            </div>
+            <button class="btn" onclick="calcChifa()">Calculer</button>
+            <div id="chifa-result" class="alert-box" style="margin-top:14px;">Entrez un montant et cliquez sur Calculer.</div>
+          </div>
+          <div class="card">
+            <h2>📑 Bordereaux &amp; Créances</h2>
+            <table>
+              <thead><tr><th>Patient</th><th>Mode</th><th>Montant</th></tr></thead>
+              <tbody id="chifa-sales"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. PATIENTS -->
+      <section id="view-patients" class="view">
+        <div class="card">
+          <h2>➕ Nouveau dossier patient</h2>
+          <div class="row">
+            <input id="pat-nom" placeholder="Nom &amp; Prénom" />
+            <input id="pat-tel" placeholder="Téléphone" />
+            <input id="pat-allergie" placeholder="Allergies / Chronique" />
+            <button class="btn" onclick="addPatient()">Ajouter</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>👥 Répertoire patients</h2>
+          <table>
+            <thead><tr><th>Patient</th><th>Téléphone</th><th>Allergies / Notes</th><th>Actions</th></tr></thead>
+            <tbody id="pat-table"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. FOURNISSEURS -->
+      <section id="view-fournisseurs" class="view">
+        <div class="card">
+          <h2>🚚 Grossistes &amp; Répartiteurs</h2>
+          <table>
+            <thead><tr><th>Fournisseur</th><th>Délai</th><th>Conditions</th><th>Fiabilité</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Pharmédia DZ</strong></td><td>24h</td><td>30 jours</td><td><span class="pill ok">98%</span></td></tr>
+              <tr><td><strong>Biopharma Distribution</strong></td><td>48h</td><td>Comptant / 15j</td><td><span class="pill ok">94%</span></td></tr>
+              <tr><td><strong>Sanofi Partner</strong></td><td>72h</td><td>30 jours</td><td><span class="pill warn">88%</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. CAISSE -->
+      <section id="view-caisse" class="view">
+        <div class="grid-even">
+          <div class="card">
+            <h2>💸 Dépenses / retraits</h2>
+            <div class="row">
+              <input id="exp-motif" placeholder="Motif" />
+              <input id="exp-montant" type="number" placeholder="Montant (DZD)" />
+              <button class="btn" onclick="addExpense()">Ajouter</button>
+            </div>
+            <table>
+              <thead><tr><th>Motif</th><th>Montant</th><th></th></tr></thead>
+              <tbody id="exp-table"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <h2>🔐 Clôture de caisse</h2>
+            <p>Ventes totales : <strong id="close-sales">0.00 DZD</strong></p>
+            <p>Dépenses : <strong id="close-exp">0.00 DZD</strong></p>
+            <p>Solde net : <strong id="close-net">0.00 DZD</strong></p>
+            <button class="btn btn-soft" onclick="logAudit('Clôture de caisse archivée')">Archiver la clôture</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. COPILOTE & AUDIT -->
+      <section id="view-copilote" class="view">
+        <div class="grid-even">
+          <div class="card">
+            <h2>🧠 Copilote pharmacien</h2>
+            <div class="row">
+              <input id="ai-prompt" placeholder="Demandez : alertes, rupture, générique..." />
+              <button class="btn" onclick="askCopilot()">Analyser</button>
+            </div>
+            <div id="ai-answer" class="alert-box">
+              Prêt à analyser votre stock, vos ruptures et vos lots proches de la péremption.
+            </div>
+          </div>
+          <div class="card">
+            <h2>🛡️ Journal d'audit</h2>
+            <ul id="audit-list" style="padding-left:18px;font-size:13.5px;line-height:1.75;"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL TICKET -->
+  <div id="ticket-modal" class="modal-backdrop">
+    <div class="modal">
+      <h2 style="margin-top:0;">Ticket de caisse — PharmaDZ</h2>
+      <div id="ticket-meta" style="color:var(--muted);font-size:12.5px;"></div>
+      <div id="ticket-lines" class="ticket-lines"></div>
+      <div class="total-line"><span>Total payé</span><span id="ticket-total">0.00 DZD</span></div>
+      <div class="row no-print">
+        <button class="btn" onclick="window.print()">Imprimer</button>
+        <button class="btn btn-soft" onclick="closeModals()">Fermer (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT MEDICINE -->
+  <div id="edit-med-modal" class="modal-backdrop">
+    <div class="modal">
+      <h2 style="margin-top:0;">✎ Modifier le médicament</h2>
+      <input type="hidden" id="edit-med-id" />
+      <div class="row">
+        <div><label>Nom commercial</label><input id="edit-med-nom" /></div>
+        <div><label>DCI</label><input id="edit-med-dci" /></div>
+      </div>
+      <div class="row">
+        <div><label>Code-barres</label><input id="edit-med-code" /></div>
+        <div><label>N° Lot</label><input id="edit-med-lot" /></div>
+      </div>
+      <div class="row">
+        <div><label>Prix (DZD)</label><input id="edit-med-prix" type="number" step="0.01" /></div>
+        <div><label>Quantité en stock</label><input id="edit-med-qte" type="number" /></div>
+      </div>
+      <div class="row">
+        <div><label>Seuil alerte</label><input id="edit-med-seuil" type="number" /></div>
+        <div><label>Date expiration</label><input id="edit-med-exp" type="date" /></div>
+      </div>
+      <div class="row" style="margin-top:16px;">
+        <button class="btn" onclick="saveMedicineEdit()">Enregistrer les modifications</button>
+        <button class="btn btn-soft" onclick="closeModals()">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT PATIENT -->
+  <div id="edit-pat-modal" class="modal-backdrop">
+    <div class="modal">
+      <h2 style="margin-top:0;">✎ Modifier le patient</h2>
+      <input type="hidden" id="edit-pat-idx" />
+      <div style="margin-bottom:10px;"><label>Nom &amp; Prénom</label><input id="edit-pat-nom" /></div>
+      <div style="margin-bottom:10px;"><label>Téléphone</label><input id="edit-pat-tel" /></div>
+      <div style="margin-bottom:16px;"><label>Allergies / Chronique</label><input id="edit-pat-allergie" /></div>
+      <div class="row">
+        <button class="btn" onclick="savePatientEdit()">Enregistrer</button>
+        <button class="btn btn-soft" onclick="closeModals()">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "pharmadz_nextgen_v2";
+    const metaViews = {
+      comptoir: ["Comptoir IA", "Vente rapide, prix et quantités modifiables en direct"],
+      stock: ["Stock & FEFO", "Ajoutez, modifiez ou supprimez vos médicaments et lots"],
+      commandes: ["Commandes IA", "Suggestions intelligentes de réapprovisionnement"],
+      chifa: ["Chifa & Tiers", "Simulation prise en charge et suivi des créances"],
+      patients: ["Patients", "Dossiers chroniques et alertes allergies"],
+      fournisseurs: ["Fournisseurs", "Suivi des grossistes et délais de livraison"],
+      caisse: ["Caisse", "Dépenses quotidiennes et clôture de journée"],
+      copilote: ["Copilote & Audit", "Assistant local et journal de traçabilité"]
+    };
+
+    const defaultState = {
+      medicines: [
+        { id: 1, nom: "Doliprane 1000mg", dci: "Paracétamol", code: "340093", lot: "L2401", exp: "2027-08-15", prix: 240, qte: 42, seuil: 15 },
+        { id: 2, nom: "Efferalgan 500mg", dci: "Paracétamol", code: "340094", lot: "L2409", exp: "2027-02-01", prix: 210, qte: 8, seuil: 12 },
+        { id: 3, nom: "Amoxicilline 1g", dci: "Amoxicilline", code: "613001", lot: "L2311", exp: "2026-11-10", prix: 520, qte: 19, seuil: 10 },
+        { id: 4, nom: "Ibuprofène 400mg", dci: "Ibuprofène", code: "613004", lot: "L2503", exp: "2028-04-20", prix: 360, qte: 5, seuil: 10 },
+        { id: 5, nom: "Spasfon", dci: "Phloroglucinol", code: "613002", lot: "L2508", exp: "2027-12-30", prix: 310, qte: 28, seuil: 10 }
+      ],
+      patients: [
+        { nom: "Amina Benali", tel: "0550123456", allergie: "Pénicilline" },
+        { nom: "Karim Mansouri", tel: "0661987654", allergie: "Diabète type 2" }
+      ],
+      sales: [],
+      expenses: [],
+      po: [],
+      audit: ["Initialisation de PharmaDZ NextGen v2 (Éditable)"]
+    };
+
+    let state = loadState();
+    let cart = new Map(); // id -> { med, qte, prixUnitaire }
+    let currentTotal = 0;
+    let manualTheme = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState, ...JSON.parse(raw) } : structuredClone(defaultState);
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function logAudit(msg) {
+      const time = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      state.audit.unshift(`[${time}] ${msg}`);
+      state.audit = state.audit.slice(0, 40);
+      saveState();
+      renderAudit();
+    }
+
+    function expStatus(expDate) {
+      const diffDays = (new Date(expDate) - new Date()) / (1000 * 60 * 60 * 24);
+      if (diffDays < 0) return { label: "Expiré", cls: "bad" };
+      if (diffDays < 90) return { label: "Proche", cls: "warn" };
+      return { label: "OK", cls: "ok" };
+    }
+
+    function updateClockAndTheme() {
+      const now = new Date();
+      document.getElementById("live-clock").textContent = now.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+      const hour = now.getHours();
+      const isNight = hour >= 19 || hour < 6;
+      const useDark = manualTheme === null ? isNight : manualTheme === "dark";
+      document.body.classList.toggle("dark-mode", useDark);
+      document.getElementById("theme-toggle").textContent =
+        manualTheme === null ? (isNight ? "🌙 Auto" : "☀️ Auto") : (useDark ? "🌙 Manuel" : "☀️ Manuel");
+    }
+
+    function toggleManualTheme() {
+      if (manualTheme === null) manualTheme = document.body.classList.contains("dark-mode") ? "light" : "dark";
+      else if (manualTheme === "dark") manualTheme = "light";
+      else manualTheme = null;
+      updateClockAndTheme();
+    }
+
+    function switchView(key) {
+      document.querySelectorAll("#nav button").forEach((b) => b.classList.toggle("active", b.dataset.view === key));
+      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${key}`));
+      document.getElementById("page-heading").textContent = metaViews[key][0];
+      document.getElementById("page-sub").textContent = metaViews[key][1];
+      renderAll();
+    }
+
+    document.querySelectorAll("#nav button").forEach((btn) => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    function closeModals() {
+      document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
+    }
+
+    function startVoiceSearch() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) return alert("Recherche vocale non supportée par ce navigateur.");
+      const btn = document.getElementById("voice-btn");
+      const input = document.getElementById("pos-search");
+      const rec = new SpeechRecognition();
+      rec.lang = "fr-FR";
+      btn.classList.add("listening");
+      rec.start();
+      rec.onresult = (e) => { input.value = e.results[0][0].transcript; renderPOS(); };
+      rec.onend = () => btn.classList.remove("listening");
+      rec.onerror = () => btn.classList.remove("listening");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "F2") {
+        e.preventDefault();
+        switchView("comptoir");
+        const s = document.getElementById("pos-search");
+        s.focus(); s.select();
+      } else if (e.key === "F9") {
+        e.preventDefault();
+        checkoutPOS();
+      } else if (e.key === "F4") {
+        e.preventDefault();
+        clearCart();
+      } else if (e.key === "Escape") {
+        closeModals();
+      }
+    });
+
+    function renderKPIs() {
+      const ca = state.sales.reduce((s, x) => s + x.total, 0);
+      const alertes = state.medicines.filter((m) => expStatus(m.exp).cls !== "ok").length;
+      const bas = state.medicines.filter((m) => m.qte <= m.seuil).length;
+      document.getElementById("kpi-ca").textContent = `${ca.toFixed(2)} DZD`;
+      document.getElementById("kpi-tickets").textContent = state.sales.length;
+      document.getElementById("kpi-alertes").textContent = alertes;
+      document.getElementById("kpi-bas").textContent = bas;
+    }
+
+    function renderPOS() {
+      const q = document.getElementById("pos-search").value.trim().toLowerCase();
+      const tbody = document.getElementById("pos-catalog");
+      tbody.innerHTML = state.medicines
+        .filter((m) => m.nom.toLowerCase().includes(q) || m.dci.toLowerCase().includes(q) || m.code.includes(q))
+        .map((m) => `
+          <tr>
+            <td><strong>${m.nom}</strong><br><small style="color:var(--muted)">${m.code}</small></td>
+            <td>${m.dci}</td>
+            <td>${m.qte}</td>
+            <td>${m.prix.toFixed(2)}</td>
+            <td><button class="btn btn-sm" ${m.qte <= 0 ? "disabled" : ""} onclick="addToCart(${m.id})">+</button></td>
+          </tr>
+        `).join("");
+
+      if (q) {
+        const matches = state.medicines.filter((m) => m.dci.toLowerCase().includes(q));
+        document.getElementById("pos-alternatives").innerHTML = matches.length
+          ? matches.map((m) => `<span class="pill ok" style="margin-right:6px;">${m.nom} (${m.qte})</span>`).join("")
+          : "Aucun générique trouvé.";
+      }
+      renderCart();
+    }
+
+    function addToCart(id) {
+      const med = state.medicines.find((m) => m.id === id);
+      if (!med || med.qte <= 0) return;
+      const cur = cart.get(id) || { med, qte: 0, prixUnitaire: med.prix };
+      if (cur.qte >= med.qte) return;
+      cur.qte += 1;
+      cart.set(id, cur);
+      renderCart();
+    }
+
+    function changeCartQty(id, delta) {
+      const cur = cart.get(id);
+      if (!cur) return;
+      const next = cur.qte + delta;
+      if (next <= 0) cart.delete(id);
+      else if (next <= cur.med.qte) cur.qte = next;
+      renderCart();
+    }
+
+    function changeCartPrice(id, val) {
+      const cur = cart.get(id);
+      if (!cur) return;
+      cur.prixUnitaire = Math.max(0, parseFloat(val) || 0);
+      renderCart();
+    }
+
+    function removeFromCart(id) { cart.delete(id); renderCart(); }
+    function clearCart() {
+      cart.clear();
+      document.getElementById("pos-paid").value = "";
+      renderCart();
+    }
+
+    function updateChange() {
+      const paid = parseFloat(document.getElementById("pos-paid").value) || 0;
+      const diff = paid - currentTotal;
+      const el = document.getElementById("pos-change");
+      el.textContent = paid > 0 ? `${diff.toFixed(2)} DZD` : "0.00 DZD";
+      el.style.color = diff < 0 && paid > 0 ? "var(--bad)" : "var(--ok)";
+    }
+
+    function renderCart() {
+      const tbody = document.getElementById("pos-cart");
+      tbody.innerHTML = "";
+      let total = 0;
+      const dciSet = new Set();
+
+      for (const [id, item] of cart.entries()) {
+        dciSet.add(item.med.dci.toLowerCase());
+        const sub = item.prixUnitaire * item.qte;
+        total += sub;
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${item.med.nom}</strong></td>
+            <td>
+              <input class="cart-input" type="number" step="0.01" value="${item.prixUnitaire}" onchange="changeCartPrice(${id}, this.value)" />
+            </td>
+            <td>
+              <div class="qty-ctrl">
+                <button class="qty-btn" onclick="changeCartQty(${id}, -1)">-</button>
+                <span>${item.qte}</span>
+                <button class="qty-btn" onclick="changeCartQty(${id}, 1)">+</button>
+              </div>
+            </td>
+            <td>${sub.toFixed(2)}</td>
+            <td><button class="btn btn-danger btn-sm" onclick="removeFromCart(${id})">×</button></td>
+          </tr>
+        `;
+      }
+
+      const inter = document.getElementById("pos-interaction");
+      if (dciSet.has("paracétamol") && dciSet.has("ibuprofène")) {
+        inter.style.display = "block";
+        inter.textContent = "Alerte IA : Association Paracétamol + Ibuprofène — vérifiez la prescription.";
+      } else {
+        inter.style.display = "none";
+      }
+
+      currentTotal = total;
+      document.getElementById("pos-total").textContent = `${total.toFixed(2)} DZD`;
+      updateChange();
+    }
+
+    function checkoutPOS() {
+      if (cart.size === 0) return;
+      let total = 0;
+      const items = [];
+      for (const { med, qte, prixUnitaire } of cart.values()) {
+        med.qte = Math.max(0, med.qte - qte);
+        total += prixUnitaire * qte;
+        items.push({ nom: med.nom, qte, prix: prixUnitaire });
+      }
+      const mode = document.getElementById("pos-mode").value;
+      const client = document.getElementById("pos-client").value.trim() || "Comptoir";
+      const sale = { id: Date.now(), date: new Date().toLocaleString("fr-FR"), mode, client, total, items };
+      state.sales.unshift(sale);
+      saveState();
+      logAudit(`Vente (${total.toFixed(2)} DZD - ${mode})`);
+      document.getElementById("ticket-meta").textContent = `${sale.date} • Client : ${sale.client} • ${sale.mode}`;
+      document.getElementById("ticket-lines").innerHTML = sale.items.map((i) => `<div>${i.qte} × ${i.nom} — ${(i.qte * i.prix).toFixed(2)} DZD</div>`).join("");
+      document.getElementById("ticket-total").textContent = `${sale.total.toFixed(2)} DZD`;
+      document.getElementById("ticket-modal").classList.add("open");
+      clearCart();
+      renderAll();
+    }
+
+    function addMedicine() {
+      const nom = document.getElementById("med-nom").value.trim();
+      if (!nom) return;
+      state.medicines.unshift({
+        id: Date.now(),
+        nom,
+        dci: document.getElementById("med-dci").value.trim() || "DCI",
+        code: document.getElementById("med-code").value.trim() || String(Date.now()).slice(-6),
+        lot: document.getElementById("med-lot").value.trim() || "LOT-NEW",
+        prix: parseFloat(document.getElementById("med-prix").value) || 0,
+        qte: parseInt(document.getElementById("med-qte").value, 10) || 0,
+        seuil: parseInt(document.getElementById("med-seuil").value, 10) || 10,
+        exp: document.getElementById("med-exp").value || "2027-12-31"
+      });
+      saveState();
+      logAudit(`Ajout stock : ${nom}`);
+      renderAll();
+    }
+
+    function openEditMed(id) {
+      const m = state.medicines.find((x) => x.id === id);
+      if (!m) return;
+      document.getElementById("edit-med-id").value = m.id;
+      document.getElementById("edit-med-nom").value = m.nom;
+      document.getElementById("edit-med-dci").value = m.dci;
+      document.getElementById("edit-med-code").value = m.code;
+      document.getElementById("edit-med-lot").value = m.lot;
+      document.getElementById("edit-med-prix").value = m.prix;
+      document.getElementById("edit-med-qte").value = m.qte;
+      document.getElementById("edit-med-seuil").value = m.seuil;
+      document.getElementById("edit-med-exp").value = m.exp;
+      document.getElementById("edit-med-modal").classList.add("open");
+    }
+
+    function saveMedicineEdit() {
+      const id = Number(document.getElementById("edit-med-id").value);
+      const m = state.medicines.find((x) => x.id === id);
+      if (!m) return;
+      m.nom = document.getElementById("edit-med-nom").value.trim() || m.nom;
+      m.dci = document.getElementById("edit-med-dci").value.trim() || m.dci;
+      m.code = document.getElementById("edit-med-code").value.trim() || m.code;
+      m.lot = document.getElementById("edit-med-lot").value.trim() || m.lot;
+      m.prix = parseFloat(document.getElementById("edit-med-prix").value) || 0;
+      m.qte = parseInt(document.getElementById("edit-med-qte").value, 10) || 0;
+      m.seuil = parseInt(document.getElementById("edit-med-seuil").value, 10) || 0;
+      m.exp = document.getElementById("edit-med-exp").value || m.exp;
+      saveState();
+      logAudit(`Modification stock : ${m.nom} (${m.prix} DZD, qté ${m.qte})`);
+      closeModals();
+      renderAll();
+    }
+
+    function deleteMed(id) {
+      const m = state.medicines.find((x) => x.id === id);
+      if (!m) return;
+      state.medicines = state.medicines.filter((x) => x.id !== id);
+      cart.delete(id);
+      saveState();
+      logAudit(`Suppression stock : ${m.nom}`);
+      renderAll();
+    }
+
+    function renderStock() {
+      const sorted = [...state.medicines].sort((a, b) => new Date(a.exp) - new Date(b.exp));
+      document.getElementById("stock-table").innerHTML = sorted.map((m) => {
+        const st = expStatus(m.exp);
+        return `
+          <tr>
+            <td><strong>${m.nom}</strong></td>
+            <td>${m.dci}</td>
+            <td>${m.lot}</td>
+            <td>${m.exp}</td>
+            <td>${m.qte}</td>
+            <td>${m.prix.toFixed(2)}</td>
+            <td><span class="pill ${st.cls}">${st.label}</span></td>
+            <td>
+              <button class="btn btn-warn btn-sm" onclick="openEditMed(${m.id})">✎</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteMed(${m.id})">🗑</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderPO() {
+      document.getElementById("po-table").innerHTML = state.medicines.map((m) => {
+        const sugg = Math.max(0, m.seuil * 3 - m.qte);
+        return `<tr><td>${m.nom}</td><td>${m.qte}</td><td>${m.seuil}</td><td><strong>${sugg}</strong></td><td><button class="btn btn-soft btn-sm" onclick="addPO('${m.nom.replace(/'/g, "\\'")}', ${sugg || 10})">Ajouter</button></td></tr>`;
+      }).join("");
+      document.getElementById("po-list").innerHTML = state.po.length
+        ? state.po.map((x) => `<li>${x.nom} — ${x.qte} boîtes</li>`).join("")
+        : "<li style='color:var(--muted)'>Aucune ligne.</li>";
+    }
+
+    function addPO(nom, qte) { state.po.push({ nom, qte }); saveState(); renderPO(); }
+    function validatePO() {
+      if (!state.po.length) return;
+      logAudit(`Commande validée (${state.po.length} lignes)`);
+      state.po = [];
+      saveState();
+      renderPO();
+    }
+
+    function calcChifa() {
+      const montant = parseFloat(document.getElementById("chifa-montant").value) || 0;
+      const taux = parseFloat(document.getElementById("chifa-taux").value) || 0.8;
+      document.getElementById("chifa-result").textContent =
+        `Part CNAS/Chifa : ${(montant * taux).toFixed(2)} DZD • Patient : ${(montant * (1 - taux)).toFixed(2)} DZD`;
+    }
+
+    function addPatient() {
+      const nom = document.getElementById("pat-nom").value.trim();
+      if (!nom) return;
+      state.patients.unshift({
+        nom,
+        tel: document.getElementById("pat-tel").value.trim(),
+        allergie: document.getElementById("pat-allergie").value.trim() || "Aucune"
+      });
+      saveState();
+      logAudit(`Patient ajouté : ${nom}`);
+      renderPatients();
+    }
+
+    function openEditPatient(idx) {
+      const p = state.patients[idx];
+      if (!p) return;
+      document.getElementById("edit-pat-idx").value = idx;
+      document.getElementById("edit-pat-nom").value = p.nom;
+      document.getElementById("edit-pat-tel").value = p.tel;
+      document.getElementById("edit-pat-allergie").value = p.allergie;
+      document.getElementById("edit-pat-modal").classList.add("open");
+    }
+
+    function savePatientEdit() {
+      const idx = Number(document.getElementById("edit-pat-idx").value);
+      const p = state.patients[idx];
+      if (!p) return;
+      p.nom = document.getElementById("edit-pat-nom").value.trim() || p.nom;
+      p.tel = document.getElementById("edit-pat-tel").value.trim();
+      p.allergie = document.getElementById("edit-pat-allergie").value.trim() || "Aucune";
+      saveState();
+      logAudit(`Patient modifié : ${p.nom}`);
+      closeModals();
+      renderPatients();
+    }
+
+    function deletePatient(idx) {
+      const p = state.patients[idx];
+      if (!p) return;
+      state.patients.splice(idx, 1);
+      saveState();
+      logAudit(`Patient supprimé : ${p.nom}`);
+      renderPatients();
+    }
+
+    function renderPatients() {
+      document.getElementById("pat-table").innerHTML = state.patients.map((p, i) => `
+        <tr>
+          <td><strong>${p.nom}</strong></td>
+          <td>${p.tel}</td>
+          <td><span class="pill warn">${p.allergie}</span></td>
+          <td>
+            <button class="btn btn-warn btn-sm" onclick="openEditPatient(${i})">✎</button>
+            <button class="btn btn-danger btn-sm" onclick="deletePatient(${i})">🗑</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function addExpense() {
+      const motif = document.getElementById("exp-motif").value.trim();
+      const montant = parseFloat(document.getElementById("exp-montant").value) || 0;
+      if (!motif || montant <= 0) return;
+      state.expenses.unshift({ motif, montant });
+      saveState();
+      logAudit(`Dépense : ${motif} (-${montant.toFixed(2)} DZD)`);
+      renderCaisse();
+    }
+
+    function deleteExpense(idx) {
+      state.expenses.splice(idx, 1);
+      saveState();
+      renderCaisse();
+    }
+
+    function renderCaisse() {
+      document.getElementById("exp-table").innerHTML = state.expenses.map((e, i) => `
+        <tr>
+          <td>${e.motif}</td>
+          <td>${e.montant.toFixed(2)} DZD</td>
+          <td><button class="btn btn-danger btn-sm" onclick="deleteExpense(${i})">×</button></td>
+        </tr>
+      `).join("");
+      const sales = state.sales.reduce((s, x) => s + x.total, 0);
+      const exp = state.expenses.reduce((s, x) => s + x.montant, 0);
+      document.getElementById("close-sales").textContent = `${sales.toFixed(2)} DZD`;
+      document.getElementById("close-exp").textContent = `${exp.toFixed(2)} DZD`;
+      document.getElementById("close-net").textContent = `${(sales - exp).toFixed(2)} DZD`;
+      document.getElementById("chifa-sales").innerHTML = state.sales.slice(0, 10).map((s) => `<tr><td>${s.client}</td><td>${s.mode}</td><td>${s.total.toFixed(2)} DZD</td></tr>`).join("");
+    }
+
+    function askCopilot() {
+      const q = document.getElementById("ai-prompt").value.toLowerCase();
+      const low = state.medicines.filter((m) => m.qte <= m.seuil).map((m) => m.nom);
+      const exp = state.medicines.filter((m) => expStatus(m.exp).cls !== "ok").map((m) => m.nom);
+      let rep = `Analyse : ${low.length} sous seuil (${low.join(", ") || "aucun"}) • ${exp.length} lot(s) à surveiller (${exp.join(", ") || "aucun"}).`;
+      if (q.includes("générique") || q.includes("dci")) rep += " Conseil : privilégiez la DCI en cas de rupture.";
+      document.getElementById("ai-answer").textContent = rep;
+    }
+
+    function renderAudit() {
+      document.getElementById("audit-list").innerHTML = state.audit.map((a) => `<li>${a}</li>`).join("");
+    }
+
+    function renderAll() {
+      renderKPIs(); renderPOS(); renderStock(); renderPO(); renderPatients(); renderCaisse(); renderAudit();
+    }
+
+    updateClockAndTheme();
+    setInterval(updateClockAndTheme, 30000);
+    renderAll();
+  </script>
+</body>
+</html>
